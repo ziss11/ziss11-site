@@ -3,46 +3,86 @@
 import { useEffect } from 'react';
 
 /**
- * Progressive-enhancement motion layer. Attaches listeners to already-rendered
- * DOM so server components stay clean:
- *  - ambient blob parallax (mouse + scroll)
- * Fully disabled under `prefers-reduced-motion`. Card hover feedback (corner
- * brackets) is pure CSS — see `.card::after` / `.az-card::after` in globals.css.
+ * Progressive-enhancement motion on server-rendered DOM. Content is visible
+ * without JS; everything here is skipped under `prefers-reduced-motion`.
  */
 export default function Motion() {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    const cleanups: Array<() => void> = [];
+    const timers: number[] = [];
+    let frame = 0;
 
-    // ── Ambient parallax (mouse + scroll) ─────────────────────────
-    const ambient = document.querySelector<HTMLElement>('.ambient');
-    if (ambient) {
-      let mx = 0;
-      let my = 0;
-      let sy = 0;
-      const apply = () => {
-        ambient.style.transform = `translate(calc(-50% + ${mx}px), ${sy + my}px)`;
-      };
-      const onMouse = (e: MouseEvent) => {
-        mx = (e.clientX / window.innerWidth - 0.5) * 44;
-        my = (e.clientY / window.innerHeight - 0.5) * 30;
-        apply();
-      };
-      const onScroll = () => {
-        sy = window.scrollY * 0.14;
-        apply();
-      };
-      window.addEventListener('mousemove', onMouse);
-      window.addEventListener('scroll', onScroll, { passive: true });
-      onScroll();
-      cleanups.push(() => {
-        window.removeEventListener('mousemove', onMouse);
-        window.removeEventListener('scroll', onScroll);
+    // Scroll reveal: only hide what is still below the fold.
+    const pending = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-reveal]')
+    ).filter((el) => el.getBoundingClientRect().top > window.innerHeight * 0.92);
+
+    const reveal = new IntersectionObserver(
+      (entries) => {
+        entries.forEach(({ isIntersecting, target }) => {
+          if (!isIntersecting) return;
+          reveal.unobserve(target);
+          target.classList.add('in');
+          target.classList.remove('pre');
+          // drop the class so its transition no longer overrides hover timing
+          timers.push(window.setTimeout(() => target.classList.remove('in'), 1600));
+        });
+      },
+      { rootMargin: '0px 0px -8% 0px' }
+    );
+    pending.forEach((el) => {
+      el.classList.add('pre');
+      reveal.observe(el);
+    });
+
+    // Count-up for the hero figures.
+    const counters = Array.from(document.querySelectorAll<HTMLElement>('[data-count]'));
+    const start = performance.now();
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - start) / 1400);
+      counters.forEach((el) => {
+        el.textContent = String(Math.round(Number(el.dataset.count) * (1 - (1 - p) ** 3)));
       });
+      if (p < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+
+    // Pointer effects: spotlight on project plates, magnetic primary buttons.
+    const fine = window.matchMedia('(pointer: fine)').matches;
+    const onMove = (e: PointerEvent) => {
+      const el = (e.target as Element).closest?.<HTMLElement>('.visual, [data-magnetic]');
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      const y = e.clientY - r.top;
+      if (el.classList.contains('visual')) {
+        el.style.setProperty('--mx', `${x}px`);
+        el.style.setProperty('--my', `${y}px`);
+      } else {
+        el.style.setProperty('--tx', `${(x - r.width / 2) * 0.12}px`);
+        el.style.setProperty('--ty', `${(y - r.height / 2) * 0.22}px`);
+      }
+    };
+    const onOut = (e: PointerEvent) => {
+      const el = (e.target as Element).closest?.<HTMLElement>('[data-magnetic]');
+      if (!el || el.contains(e.relatedTarget as Node | null)) return;
+      el.style.removeProperty('--tx');
+      el.style.removeProperty('--ty');
+    };
+    if (fine) {
+      document.addEventListener('pointermove', onMove, { passive: true });
+      document.addEventListener('pointerout', onOut, { passive: true });
     }
 
-    return () => cleanups.forEach((fn) => fn());
+    return () => {
+      reveal.disconnect();
+      pending.forEach((el) => el.classList.remove('pre', 'in'));
+      timers.forEach(clearTimeout);
+      cancelAnimationFrame(frame);
+      document.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerout', onOut);
+    };
   }, []);
 
   return null;

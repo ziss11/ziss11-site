@@ -8,6 +8,7 @@ import Nav from '@/components/ui/Nav';
 import Projects from '@/components/ui/Projects';
 import Skills from '@/components/ui/Skills';
 import { getContact, getExperiences, getProjects } from '@/lib/content-db';
+import './site.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,25 +20,13 @@ export default async function Home() {
   ]);
 
   return (
-    <div
-      style={{
-        position: 'relative',
-        background: 'var(--color-bg)',
-        minHeight: '100vh',
-      }}
-    >
-      <div className='ambient' aria-hidden />
+    <div className='site'>
+      <a className='skip' href='#main'>
+        Skip to content
+      </a>
       <Motion />
       <Nav />
-      <main
-        style={{
-          position: 'relative',
-          zIndex: 1,
-          maxWidth: 1200,
-          margin: '0 auto',
-          padding: '0 24px 40px',
-        }}
-      >
+      <main id='main'>
         <Hero />
         <Projects projects={projects} />
         <Skills />

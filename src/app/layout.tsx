@@ -1,6 +1,17 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
+import { Geist, Geist_Mono } from 'next/font/google';
 import { type ReactNode } from 'react';
 import './globals.css';
+
+const geist = Geist({ subsets: ['latin'], variable: '--font-geist' });
+const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' });
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: dark)', color: '#0b1626' },
+    { media: '(prefers-color-scheme: light)', color: '#f2f5f9' },
+  ],
+};
 
 export const metadata: Metadata = {
   title: {
@@ -69,7 +80,7 @@ export default function RootLayout({
   children: ReactNode;
 }) {
   return (
-    <html lang='en'>
+    <html lang='en' className={`${geist.variable} ${geistMono.variable}`} data-scroll-behavior='smooth'>
       <body className='font-sans'>{children}</body>
     </html>
   );

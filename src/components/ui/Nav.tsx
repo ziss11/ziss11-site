@@ -1,253 +1,96 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Menu, X, ArrowUpRight } from 'lucide-react';
-import { useRevealOnScroll } from '@/components/utils/useRevealOnScroll';
 
 const LINKS = [
-  { href: '#work', label: 'Work', id: 'work' },
-  { href: '#stack', label: 'Stack', id: 'stack' },
-  { href: '#experience', label: 'Experience', id: 'experience' },
-  { href: '#contact', label: 'Contact', id: 'contact' },
+  { id: 'work', label: 'Work' },
+  { id: 'stack', label: 'Stack' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'contact', label: 'Contact' },
 ];
 
 export default function Nav() {
-  const [active, setActive] = useState<string>('');
+  const [active, setActive] = useState('');
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-
-  useRevealOnScroll();
+  const toggle = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  useEffect(() => {
-    const sections = document.querySelectorAll<HTMLElement>('section[id]');
-    const visible = new Set<string>();
+    // whichever section crosses the middle of the viewport is current
     const spy = new IntersectionObserver(
       (entries) => {
         entries.forEach((en) => {
-          if (en.isIntersecting) visible.add(en.target.id);
-          else visible.delete(en.target.id);
+          if (en.isIntersecting) setActive(en.target.id);
         });
-        const top = LINKS.find((l) => visible.has(l.id));
-        setActive(top ? top.id : '');
       },
-      { threshold: 0.35 }
+      { rootMargin: '-45% 0px -54% 0px' }
     );
-    sections.forEach((s) => spy.observe(s));
+    document.querySelectorAll('section[id]').forEach((s) => spy.observe(s));
     return () => spy.disconnect();
   }, []);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      toggle.current?.focus();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
+
   return (
-    <header
-      style={{
-        position: 'sticky',
-        top: 16,
-        zIndex: 50,
-        width: '100%',
-        display: 'flex',
-        justifyContent: 'center',
-        padding: '0 24px',
-        pointerEvents: 'none',
-      }}
-    >
-      <nav
-        className='grid-paper'
-        style={{
-          width: '100%',
-          maxWidth: 1200,
-          background: scrolled
-            ? 'rgba(14, 27, 46, 0.85)'
-            : 'rgba(14, 27, 46, 0.55)',
-          backdropFilter: 'blur(16px)',
-          WebkitBackdropFilter: 'blur(16px)',
-          border: '1px solid var(--color-border)',
-          borderRadius: 99,
-          height: 56,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '0 8px 0 20px',
-          pointerEvents: 'auto',
-          boxShadow: scrolled
-            ? '0 12px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05)'
-            : '0 8px 24px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.03)',
-          transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
-        }}
-      >
-        {/* Brand Logo */}
-        <a
-          href='#top'
-          onClick={() => setOpen(false)}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-            textDecoration: 'none',
-          }}
-        >
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: 32,
-              height: 32,
-              border: '1.5px solid var(--color-accent)',
-              background: 'var(--color-bg)',
-              borderRadius: 6,
-              fontWeight: 700,
-              fontSize: 12,
-              fontFamily: 'var(--font-mono)',
-              color: 'var(--color-fg-strong)',
-              boxShadow: '0 2px 8px rgba(74, 127, 192, 0.25)',
-            }}
-          >
+    <header className='nav'>
+      <div className='wrap nav-in'>
+        <a href='#top' className='brand' onClick={() => setOpen(false)}>
+          <span className='brand-mark' aria-hidden>
             AZ
           </span>
-          <span
-            style={{
-              fontWeight: 600,
-              fontSize: 14.5,
-              color: 'var(--color-fg-strong)',
-              letterSpacing: '-0.02em',
-            }}
-            className='hidden sm:inline'
-          >
-            Abdul Azis
-          </span>
+          Abdul Azis
         </a>
 
-        {/* Desktop Links */}
-        <div className='hidden items-center gap-2 md:flex'>
+        <button
+          ref={toggle}
+          type='button'
+          className='nav-toggle'
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          aria-expanded={open}
+          aria-controls='nav-links'
+          onClick={() => setOpen((v) => !v)}
+        >
+          {open ? <X size={18} /> : <Menu size={18} />}
+        </button>
+
+        <nav id='nav-links' aria-label='Primary' className={open ? 'nav-links open' : 'nav-links'}>
           {LINKS.map((l, i) => (
             <a
               key={l.id}
-              href={l.href}
-              className='az-navlink'
-              style={
-                active === l.id
-                  ? {
-                      color: 'var(--color-fg-strong)',
-                      background: 'rgba(74, 127, 192, 0.12)',
-                      borderBottom: '1px solid var(--color-accent)',
-                    }
-                  : undefined
-              }
+              href={`#${l.id}`}
+              className='nav-link'
+              aria-current={active === l.id ? 'true' : undefined}
+              style={{ '--i': i } as React.CSSProperties}
+              onClick={() => setOpen(false)}
             >
-              {String(i + 1).padStart(2, '0')} · {l.label}
+              <span className='mono' aria-hidden>
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              {l.label}
             </a>
           ))}
-          <div
-            style={{
-              width: 1,
-              height: 18,
-              background: 'var(--color-border)',
-              margin: '0 8px',
-            }}
-          />
           <a
             href='/resume.pdf'
             target='_blank'
             rel='noopener noreferrer'
-            className='az-btn'
-            style={{
-              fontSize: 13,
-              padding: '6px 14px',
-              borderRadius: 99,
-              height: 38,
-            }}
+            className='btn btn-sm'
+            onClick={() => setOpen(false)}
           >
-            Résumé
-            <ArrowUpRight size={13} style={{ opacity: 0.8 }} />
+            Résumé (PDF)
+            <ArrowUpRight size={14} aria-hidden />
           </a>
-        </div>
-
-        {/* Mobile Toggle */}
-        <button
-          type='button'
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
-          className='az-icon-btn md:hidden'
-          style={{
-            borderRadius: '50%',
-            width: 40,
-            height: 40,
-            border: 'none',
-            background: 'transparent',
-          }}
-        >
-          {open ? <X size={18} style={{ color: 'var(--color-fg-strong)' }} /> : <Menu size={18} />}
-        </button>
-
-        {/* Mobile Dropdown Drawer */}
-        {open && (
-          <div
-            className='md:hidden'
-            style={{
-              position: 'absolute',
-              top: 68,
-              left: 0,
-              right: 0,
-              background: 'rgba(14, 27, 46, 0.96)',
-              backdropFilter: 'blur(20px)',
-              WebkitBackdropFilter: 'blur(20px)',
-              border: '1px solid var(--color-border)',
-              borderRadius: 24,
-              padding: '16px 20px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 8,
-              boxShadow: '0 20px 48px rgba(0, 0, 0, 0.6)',
-              zIndex: 49,
-            }}
-          >
-            {LINKS.map((l) => (
-              <a
-                key={l.id}
-                href={l.href}
-                onClick={() => setOpen(false)}
-                style={{
-                  textDecoration: 'none',
-                  fontSize: 15,
-                  fontWeight: 500,
-                  padding: '12px 16px',
-                  color:
-                    active === l.id ? 'var(--color-fg-strong)' : 'var(--color-muted)',
-                  background: active === l.id ? 'rgba(255, 255, 255, 0.04)' : 'transparent',
-                  borderRadius: 12,
-                  transition: 'all 0.2s',
-                }}
-              >
-                {l.label}
-              </a>
-            ))}
-            <a
-              href='/resume.pdf'
-              target='_blank'
-              rel='noopener noreferrer'
-              onClick={() => setOpen(false)}
-              className='az-btn'
-              style={{
-                marginTop: 8,
-                justifyContent: 'center',
-                borderRadius: 16,
-                padding: '12px',
-              }}
-            >
-              Résumé
-              <ArrowUpRight size={15} />
-            </a>
-          </div>
-        )}
-      </nav>
+        </nav>
+      </div>
+      <span className='progress' aria-hidden />
     </header>
   );
 }

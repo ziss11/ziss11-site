@@ -2,24 +2,18 @@
 
 import { useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
-import { FileText } from 'lucide-react';
+import { AlertCircle, Check, ExternalLink, FileText, LoaderCircle, Upload } from 'lucide-react';
 import { saveResumeAction } from '@/app/admin/actions';
-
-const MONO: React.CSSProperties = { fontFamily: 'var(--font-mono)' };
 
 function SubmitButton() {
   const { pending } = useFormStatus();
   return (
-    <button
-      type='submit'
-      disabled={pending}
-      className='az-btn'
-      style={{
-        alignSelf: 'flex-start',
-        fontSize: 14,
-        opacity: pending ? 0.6 : 1,
-      }}
-    >
+    <button type='submit' disabled={pending} className='btn btn-solid'>
+      {pending ? (
+        <LoaderCircle size={16} className='spin' aria-hidden />
+      ) : (
+        <Upload size={16} aria-hidden />
+      )}
       {pending ? 'Uploading…' : 'Upload resume'}
     </button>
   );
@@ -29,62 +23,46 @@ export default function ResumeUploader({ hasCustom }: { hasCustom: boolean }) {
   const [state, formAction] = useActionState(saveResumeAction, null);
 
   return (
-    <div className='card card-pad' style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 9, fontSize: 14, color: 'var(--color-muted)' }}>
-        <FileText size={18} style={{ color: 'var(--color-accent)' }} />
+    <form action={formAction} className='form-card'>
+      <div className='file-now'>
         <span>
-          Active file:{' '}
-          <span style={{ color: 'var(--color-fg)' }}>
-            {hasCustom ? 'uploaded resume' : 'resume.pdf (default)'}
+          <FileText size={18} aria-hidden />
+          <span>
+            Active file: <b>{hasCustom ? 'uploaded resume' : 'resume.pdf (default)'}</b>
           </span>
         </span>
-        <a
-          href='/resume.pdf'
-          target='_blank'
-          rel='noopener noreferrer'
-          style={{ ...MONO, fontSize: 12, color: 'var(--color-accent)', textDecoration: 'none', marginLeft: 4 }}
-        >
-          View →
+        <a href='/resume.pdf' target='_blank' rel='noopener noreferrer' className='btn btn-sm'>
+          View
+          <ExternalLink size={14} aria-hidden />
         </a>
       </div>
 
-      <form action={formAction} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
-          <label style={{ ...MONO, fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.5)' }}>
-            PDF file
-          </label>
-          <input
-            type='file'
-            name='resume'
-            accept='application/pdf'
-            className='az-resume-input'
-          />
-        </div>
+      <div className='field'>
+        <label htmlFor='resume'>PDF file</label>
+        <input
+          id='resume'
+          type='file'
+          name='resume'
+          accept='application/pdf'
+          required
+          className='input'
+        />
+      </div>
 
-        {state?.ok && (
-          <p style={{ ...MONO, fontSize: 12.5, color: 'var(--color-accent)', margin: 0 }}>
-            Resume saved ✓
-          </p>
-        )}
-        {state && !state.ok && (
-          <p
-            style={{
-              ...MONO,
-              fontSize: 12.5,
-              color: 'var(--color-danger)',
-              margin: 0,
-              padding: '11px 14px',
-              border: '1px solid rgba(240,97,109,0.3)',
-              borderRadius: 'var(--radius-sm)',
-              background: 'rgba(240,97,109,0.08)',
-            }}
-          >
-            {state.error}
-          </p>
-        )}
+      {state?.ok && (
+        <p className='note' role='status'>
+          <Check size={16} aria-hidden />
+          Resume saved
+        </p>
+      )}
+      {state && !state.ok && (
+        <p className='note error' role='alert'>
+          <AlertCircle size={16} aria-hidden />
+          {state.error}
+        </p>
+      )}
 
-        <SubmitButton />
-      </form>
-    </div>
+      <SubmitButton />
+    </form>
   );
 }

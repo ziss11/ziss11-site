@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { type ReactNode } from 'react';
+import './admin.css';
 
 export const metadata: Metadata = {
   title: 'Admin',
@@ -7,9 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
-  return (
-    <div style={{ minHeight: '100vh', background: 'var(--color-bg)' }}>
-      {children}
-    </div>
-  );
+  return <div className='adm'>{children}</div>;
 }
