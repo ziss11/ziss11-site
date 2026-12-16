@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { SESSION_COOKIE, expectedToken } from '@/lib/auth';
+import { SESSION_COOKIE, isValidSession } from '@/lib/auth';
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -10,9 +10,8 @@ export async function proxy(req: NextRequest) {
   }
 
   const cookie = req.cookies.get(SESSION_COOKIE)?.value;
-  const valid = cookie && cookie === (await expectedToken());
 
-  if (!valid) {
+  if (!(await isValidSession(cookie))) {
     const url = req.nextUrl.clone();
     url.pathname = '/admin/login';
     return NextResponse.redirect(url);

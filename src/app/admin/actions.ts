@@ -3,7 +3,12 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
-import { SESSION_COOKIE, expectedToken, verifyPassword } from '@/lib/auth';
+import {
+  SESSION_COOKIE,
+  expectedToken,
+  isValidSession,
+  verifyPassword,
+} from '@/lib/auth';
 import { saveContact, saveExperiences, saveProjects } from '@/lib/content-db';
 import { saveResume } from '@/lib/blob-content';
 import type { Contact, Experience, Project } from '@/data/content';
@@ -11,11 +16,14 @@ import type { Contact, Experience, Project } from '@/data/content';
 export async function login(_prev: unknown, formData: FormData) {
   const password = String(formData.get('password') ?? '');
 
+  const token = await expectedToken();
+  if (!token) {
+    return { error: 'Admin belum dikonfigurasi di server.' };
+  }
   if (!verifyPassword(password)) {
     return { error: 'Password salah.' };
   }
 
-  const token = await expectedToken();
   const store = await cookies();
   store.set(SESSION_COOKIE, token, {
     httpOnly: true,
@@ -28,6 +36,14 @@ export async function login(_prev: unknown, formData: FormData) {
   redirect('/admin');
 }
 
+// Server action adalah endpoint publik: cek sesi sendiri, jangan hanya andalkan proxy.
+async function signedIn(): Promise<boolean> {
+  const store = await cookies();
+  return isValidSession(store.get(SESSION_COOKIE)?.value);
+}
+
+const UNAUTHORIZED = { ok: false as const, error: 'Sesi tidak valid. Silakan login lagi.' };
+
 export async function logout() {
   const store = await cookies();
   store.delete(SESSION_COOKIE);
@@ -35,6 +51,8 @@ export async function logout() {
 }
 
 export async function saveExperiencesAction(data: Experience[]) {
+  if (!(await signedIn())) return UNAUTHORIZED;
+
   try {
     await saveExperiences(data);
     revalidatePath('/');
@@ -45,6 +63,8 @@ export async function saveExperiencesAction(data: Experience[]) {
 }
 
 export async function saveProjectsAction(data: Project[]) {
+  if (!(await signedIn())) return UNAUTHORIZED;
+
   try {
     await saveProjects(data);
     revalidatePath('/');
@@ -55,6 +75,8 @@ export async function saveProjectsAction(data: Project[]) {
 }
 
 export async function saveContactAction(data: Contact) {
+  if (!(await signedIn())) return UNAUTHORIZED;
+
   try {
     await saveContact(data);
     revalidatePath('/');
@@ -65,6 +87,8 @@ export async function saveContactAction(data: Contact) {
 }
 
 export async function saveResumeAction(_prev: unknown, formData: FormData) {
+  if (!(await signedIn())) return UNAUTHORIZED;
+
   const file = formData.get('resume');
 
   if (!(file instanceof File) || file.size === 0) {

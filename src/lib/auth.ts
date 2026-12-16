@@ -1,26 +1,20 @@
 export const SESSION_COOKIE = 'admin_session';
 
-const DEFAULT_PASSWORD = 'zizz1181!!';
-const DEFAULT_SECRET = 'zis-portofolio-default-secret-change-me';
-
-function getPassword(): string {
-  return process.env.ADMIN_PASSWORD || DEFAULT_PASSWORD;
-}
-
-function getSecret(): string {
-  return process.env.ADMIN_SESSION_SECRET || DEFAULT_SECRET;
-}
-
+// Sengaja tanpa nilai cadangan: kalau salah satu env kosong, admin terkunci.
 export function verifyPassword(password: string): boolean {
-  return password === getPassword();
+  const expected = process.env.ADMIN_PASSWORD;
+  if (!expected || !process.env.ADMIN_SESSION_SECRET) return false;
+  return password === expected;
 }
 
 /** Token sesi = HMAC-SHA256(secret, 'admin'). Edge-compatible (Web Crypto). */
-export async function expectedToken(): Promise<string> {
+export async function expectedToken(): Promise<string | null> {
+  const secret = process.env.ADMIN_SESSION_SECRET;
+  if (!secret || !process.env.ADMIN_PASSWORD) return null;
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey(
     'raw',
-    enc.encode(getSecret()),
+    enc.encode(secret),
     { name: 'HMAC', hash: 'SHA-256' },
     false,
     ['sign']
@@ -29,4 +23,9 @@ export async function expectedToken(): Promise<string> {
   return Array.from(new Uint8Array(sig))
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');
+}
+
+export async function isValidSession(cookie: string | undefined): Promise<boolean> {
+  const token = await expectedToken();
+  return token !== null && cookie === token;
 }

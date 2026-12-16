@@ -21,7 +21,7 @@ Next.js 16 (App Router) + React 19 + TypeScript (strict) + Tailwind CSS v4 (no t
 
 ### Admin CMS (`/admin`)
 Password-protected content editor, no OAuth:
-- `src/lib/auth.ts` — password check against `ADMIN_PASSWORD` env, signs session cookie with `ADMIN_SESSION_SECRET`.
+- `src/lib/auth.ts` — password check against `ADMIN_PASSWORD` env, signs session cookie with `ADMIN_SESSION_SECRET`. No fallback values: if either is unset, login is rejected and every session is invalid. Every save action re-checks the session.
 - `src/app/admin/actions.ts` — server actions: `login`, `logout`, `saveExperiencesAction`, `saveProjectsAction`, `saveContactAction`, `saveResumeAction`. Each save calls `revalidatePath()` to refresh public pages.
 - `src/components/admin/AdminShell.tsx` — tabbed editor UI (Experience/Projects/Contact/Resume) driving those actions.
 
