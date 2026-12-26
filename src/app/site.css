@@ -306,14 +306,8 @@
 /* ── Added motion ────────────────────────────────── */
 .site { position: relative; }
 .site > main, .site > .foot { position: relative; z-index: 1; }
-#top { position: relative; }
-.cross { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.2s; }
-.cross b, .cross i { position: absolute; background: var(--accent); }
-.cross b { left: var(--x, -100px); top: 0; bottom: 0; width: 1px; }
-.cross i { top: var(--y, -100px); left: 0; right: 0; height: 1px; }
-.cross span { position: absolute; left: var(--x, -100px); top: var(--y, -100px); margin: 8px; font: 400 12px var(--font-mono); color: var(--accent-text); white-space: pre; }
-.cross span::after { content: attr(data-v); }
-@media (pointer: fine) { #top:hover .cross { opacity: 0.7; } }
+/* the sticky nav is 67px tall: land on the very top, not underneath it */
+#top { scroll-margin-top: 67px; }
 .pausebtn { position: fixed; right: 24px; bottom: 16px; z-index: 41; background: var(--ink); }
 @media (max-width: 820px) { .pausebtn { right: 16px; } }
 

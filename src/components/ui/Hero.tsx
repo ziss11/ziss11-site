@@ -5,12 +5,6 @@ import TitleBlock from './TitleBlock';
 export default function Hero() {
   return (
     <section id='top' className='wrap'>
-      {/* pointer crosshair, positioned by Motion.tsx */}
-      <div className='cross' aria-hidden>
-        <b />
-        <i />
-        <span data-v='' />
-      </div>
       <div className='hero'>
         <div className='hero-title'>
           <span className='fig hero-fig'>FIG. 01 / Software Engineer</span>

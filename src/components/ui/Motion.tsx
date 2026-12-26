@@ -50,17 +50,7 @@ export default function Motion() {
 
     // Pointer effects: spotlight on project plates, magnetic primary buttons.
     const fine = window.matchMedia('(pointer: fine)').matches;
-    const hero = document.getElementById('top');
-    const readout = hero?.querySelector<HTMLElement>('.cross span');
     const onMove = (e: PointerEvent) => {
-      if (hero && readout && hero.contains(e.target as Node)) {
-        const box = hero.getBoundingClientRect();
-        const hx = Math.round(e.clientX - box.left);
-        const hy = Math.round(e.clientY - box.top);
-        hero.style.setProperty('--x', `${hx}px`);
-        hero.style.setProperty('--y', `${hy}px`);
-        readout.dataset.v = `x ${hx}  y ${hy}`;
-      }
       const el = (e.target as Element).closest?.<HTMLElement>('.visual, [data-magnetic]');
       if (!el) return;
       const r = el.getBoundingClientRect();
