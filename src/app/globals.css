@@ -8,6 +8,7 @@
 }
 
 :root {
+  color-scheme: dark;
   --ink: #0b1626;
   --sheet: #101f34;
   --sheet-2: #15283f;
@@ -23,24 +24,6 @@
   --ok: #35d399;
   --r: 4px;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    --ink: #f2f5f9;
-    --sheet: #ffffff;
-    --sheet-2: #e8eef6;
-    --text: #101c30;
-    --soft: #3d5070;
-    --dim: #51637f;
-    --line: rgba(24, 54, 98, 0.16);
-    --line-2: rgba(24, 54, 98, 0.36);
-    --grid: rgba(24, 54, 98, 0.05);
-    --accent: #c2500f;
-    --accent-text: #a84309;
-    --on-accent: #ffffff;
-    --ok: #0b7a55;
-  }
 }
 
 html {
@@ -81,3 +64,25 @@ body {
 .btn-solid:hover { background: color-mix(in srgb, var(--accent) 86%, white); }
 .btn-sm { min-height: 38px; padding: 0 14px; font-size: 13.5px; }
 .btn:disabled { opacity: 0.6; cursor: default; }
+
+/* ── Blueprint details, shared by site, admin and 404 ── */
+.dimline { display: flex; align-items: center; gap: 8px; height: 16px; font: 400 12px var(--font-mono); color: var(--dim); white-space: nowrap; }
+.dimline i { flex: 1; height: 8px; background: linear-gradient(var(--line-2), var(--line-2)) 0 50% / 100% 1px no-repeat; }
+.dimline i:first-child { border-left: 1px solid var(--line-2); transform-origin: right; }
+.dimline i:last-child { border-right: 1px solid var(--line-2); transform-origin: left; }
+.plot { position: relative; overflow: hidden; }
+.trace { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.trace i { position: absolute; left: -128px; width: 128px; height: 1px; background: linear-gradient(90deg, transparent, var(--accent)); }
+.trace i.v { top: -128px; width: 1px; height: 128px; background: linear-gradient(transparent, var(--accent)); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .dimline i { animation: dim-draw 1s var(--ease) both; }
+  @keyframes dim-draw { from { transform: scaleX(0); } }
+  .plot::after { content: ''; position: absolute; top: 0; bottom: 0; left: -1px; width: 1px; pointer-events: none; background: var(--accent); box-shadow: -24px 0 24px 8px color-mix(in srgb, var(--accent) 12%, transparent); animation: plot 6s linear infinite; }
+  @keyframes plot { to { left: calc(100% + 48px); } }
+  .trace i { animation: trace-x linear infinite; }
+  .trace i.v { animation-name: trace-y; }
+  @keyframes trace-x { to { left: 100%; } }
+  @keyframes trace-y { to { top: 100%; } }
+}
+@media (prefers-reduced-motion: reduce) { .trace { display: none; } }

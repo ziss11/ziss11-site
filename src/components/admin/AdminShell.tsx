@@ -25,6 +25,7 @@ import {
 } from '@/app/admin/actions';
 import Modal, { closeDialog } from './Modal';
 import ResumeUploader from './ResumeUploader';
+import Dimline from '@/components/ui/Dimline';
 
 type Tab = 'experience' | 'projects' | 'contact' | 'resume';
 
@@ -176,7 +177,7 @@ export default function AdminShell({
     const d = editing.draft;
     if (editing.kind === 'experience') {
       return [
-        { key: 'role', label: 'Role', value: d.role, placeholder: 'Sr. Software Engineer' },
+        { key: 'role', label: 'Role', value: d.role, placeholder: 'Software Engineer' },
         { key: 'company', label: 'Company', value: d.company, placeholder: '@ Company name' },
         { key: 'period', label: 'Period', value: d.period, placeholder: 'Jul 2024 - Present' },
         { key: 'type', label: 'Type', value: d.type, placeholder: 'Full-time' },
@@ -330,6 +331,8 @@ export default function AdminShell({
               </button>
             )}
           </header>
+
+          <Dimline label={`FIG. A-${num} / ${meta.label}`} />
 
           {(tab === 'experience' || tab === 'projects') &&
             (rows.length === 0 ? (

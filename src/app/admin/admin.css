@@ -43,12 +43,13 @@ textarea.input { resize: vertical; min-height: 104px; }
 .icon-btn:active { scale: 0.94; }
 
 /* ── Login ───────────────────────────────────────── */
-.login { min-height: 100dvh; display: grid; place-content: center; grid-template-columns: minmax(0, 420px); gap: 18px; padding: 24px 16px; }
+.login { position: relative; min-height: 100dvh; display: grid; place-content: center; grid-template-columns: minmax(0, 420px); gap: 18px; padding: 24px 16px; }
 .back { display: inline-flex; align-items: center; gap: 8px; justify-self: start; min-height: 32px; font-size: 14px; text-decoration: none; }
 .back:hover { color: var(--accent-text); }
 .back svg { transition: translate 0.3s var(--ease); }
 .back:hover svg { translate: -3px 0; }
 .sheet { border: 1px solid var(--line-2); border-radius: var(--r); background: var(--sheet); }
+.login > :not(.trace) { position: relative; }
 .sheet-title { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 24px; border-bottom: 1px solid var(--line); font-size: 14px; font-weight: 600; }
 .sheet-body { display: grid; gap: 18px; padding: 28px 24px; }
 .login h1 { font-size: 30px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.1; }
@@ -79,6 +80,8 @@ textarea.input { resize: vertical; min-height: 104px; }
 .page-head h1 { display: flex; align-items: baseline; gap: 14px; font-size: 32px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.1; }
 .page-head h1 .mono { font-size: 14px; font-weight: 500; color: var(--accent-text); }
 .page-head p { margin-top: 8px; color: var(--soft); }
+
+.panel > .dimline { margin: -8px 0 16px; }
 
 .list { border: 1px solid var(--line); border-radius: var(--r); background: var(--sheet); }
 .item { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 18px; transition: background-color 0.2s; }
@@ -139,7 +142,7 @@ textarea.input { resize: vertical; min-height: 104px; }
 @media (prefers-reduced-motion: no-preference) {
   @keyframes adm-rise { from { opacity: 0; translate: 0 14px; } }
   @keyframes adm-slide { from { translate: 100% 0; } }
-  .login > * { animation: adm-rise 0.6s var(--ease) both; }
+  .login > :not(.trace) { animation: adm-rise 0.6s var(--ease) both; }
   .login > .sheet { animation-delay: 0.08s; }
   .panel > * { animation: adm-rise 0.45s var(--ease) both; }
   .item { animation: adm-rise 0.4s var(--ease) both; animation-delay: calc(var(--i, 0) * 40ms); }

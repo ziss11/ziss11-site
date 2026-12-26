@@ -4,9 +4,11 @@ import Experience from '@/components/ui/Experience';
 import Footer from '@/components/ui/Footer';
 import Hero from '@/components/ui/Hero';
 import Motion from '@/components/ui/Motion';
+import MotionToggle from '@/components/ui/MotionToggle';
 import Nav from '@/components/ui/Nav';
 import Projects from '@/components/ui/Projects';
 import Skills from '@/components/ui/Skills';
+import Trace from '@/components/ui/Trace';
 import { getContact, getExperiences, getProjects } from '@/lib/content-db';
 import './site.css';
 
@@ -24,6 +26,7 @@ export default async function Home() {
       <a className='skip' href='#main'>
         Skip to content
       </a>
+      <Trace />
       <Motion />
       <Nav />
       <main id='main'>
@@ -35,6 +38,7 @@ export default async function Home() {
         <Contact contact={contact} />
       </main>
       <Footer />
+      <MotionToggle />
     </div>
   );
 }

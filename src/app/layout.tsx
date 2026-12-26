@@ -7,10 +7,8 @@ const geist = Geist({ subsets: ['latin'], variable: '--font-geist' });
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' });
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#0b1626' },
-    { media: '(prefers-color-scheme: light)', color: '#f2f5f9' },
-  ],
+  themeColor: '#0b1626',
+  colorScheme: 'dark',
 };
 
 export const metadata: Metadata = {

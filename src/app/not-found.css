@@ -1,0 +1,6 @@
+.nf { position: relative; display: grid; place-content: center; grid-template-columns: minmax(0, 480px); min-height: 100dvh; padding: 24px 16px; background: linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 32px 32px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 32px 32px, var(--ink); }
+.nf-in { position: relative; display: grid; gap: 8px; }
+.nf-sheet { display: grid; justify-items: start; gap: 16px; padding: 32px 24px; border: 1px solid var(--line-2); border-radius: var(--r); background: var(--sheet); }
+.nf-code { margin: 0; font: 600 96px/1 var(--font-mono); color: var(--accent-text); }
+.nf h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+.nf-sheet p:not(.nf-code) { margin: 0; color: var(--soft); }

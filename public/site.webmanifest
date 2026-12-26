@@ -1,11 +1,11 @@
 {
-  "name": "Abdul Azis | Senior Mobile Engineer",
+  "name": "Abdul Azis | Software Engineer",
   "short_name": "Abdul Azis",
-  "description": "Senior Mobile Engineer specializing in Flutter, iOS, and Android development.",
+  "description": "Software Engineer specializing in full-stack web and mobile development.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#121212",
-  "theme_color": "#121212",
+  "background_color": "#0b1626",
+  "theme_color": "#0b1626",
   "icons": [
     {
       "src": "/icon.svg",

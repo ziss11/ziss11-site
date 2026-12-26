@@ -4,6 +4,8 @@ import { useActionState, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import Link from 'next/link';
 import { AlertCircle, ArrowLeft, Eye, EyeOff, LoaderCircle } from 'lucide-react';
+import Dimline from '@/components/ui/Dimline';
+import Trace from '@/components/ui/Trace';
 import { login } from '../actions';
 
 function SubmitButton() {
@@ -22,12 +24,16 @@ export default function LoginPage() {
 
   return (
     <main className='login'>
+      <Trace />
+
       <Link href='/' className='back'>
         <ArrowLeft size={15} aria-hidden />
         Back to site
       </Link>
 
-      <div className='sheet'>
+      <Dimline label='FIG. A-00 / Sign in' />
+
+      <div className='sheet plot'>
         <div className='sheet-title'>
           Admin Console
           <span className='fig'>Content management</span>
